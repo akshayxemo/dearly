@@ -15,10 +15,19 @@ const tokenPattern = /^[a-f0-9]{48}$/
 const idPattern = /^dearly\.[a-f0-9-]{36}$/
 class HttpError extends Error { constructor(public status: number, message: string) { super(message) } }
 let privacyCheck: { project: string; expires: number } | undefined
-function configuration() {
+function missingConfiguration() {
   const e = process.env
-  return Boolean(e.SANITY_PROJECT_ID && e.SANITY_DATASET && e.SANITY_API_TOKEN && e.SANITY_PRIVATE_DATASET_CONFIRMED === 'true' && (e.ADMIN_PASSWORD?.length || 0) >= 20 && (e.SESSION_SECRET?.length || 0) >= 32 && e.APP_ORIGIN)
+  return [
+    !e.SANITY_PROJECT_ID && 'SANITY_PROJECT_ID',
+    !e.SANITY_DATASET && 'SANITY_DATASET',
+    !e.SANITY_API_TOKEN && 'SANITY_API_TOKEN',
+    e.SANITY_PRIVATE_DATASET_CONFIRMED !== 'true' && 'SANITY_PRIVATE_DATASET_CONFIRMED (must be true)',
+    (e.ADMIN_PASSWORD?.length || 0) < 20 && 'ADMIN_PASSWORD (at least 20 characters)',
+    (e.SESSION_SECRET?.length || 0) < 32 && 'SESSION_SECRET (at least 32 characters)',
+    !e.APP_ORIGIN && 'APP_ORIGIN',
+  ].filter((v): v is string => typeof v === 'string')
 }
+function configuration() { return missingConfiguration().length === 0 }
 async function client(): Promise<SanityClient> {
   if (!configuration()) throw new HttpError(503, 'Sanity is not connected yet. Follow the setup guide in README.md; your local drafts are still available.')
   const c = createClient({ projectId: process.env.SANITY_PROJECT_ID!, dataset: process.env.SANITY_DATASET!, token: process.env.SANITY_API_TOKEN!, apiVersion: '2025-02-19', useCdn: false, perspective: 'published' })
@@ -67,7 +76,7 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
     const method = req.method || 'GET'
     const secret = process.env.SESSION_SECRET || ''
     const authenticated = validSession(cookieValue(req.headers.cookie, 'dearly_session'), secret)
-    if (method === 'GET' && path === 'status') return send(200, { configured: configuration(), authenticated })
+    if (method === 'GET' && path === 'status') return send(200, { configured: configuration(), authenticated, missing: missingConfiguration() })
     if (!['GET', 'POST', 'PUT', 'DELETE'].includes(method)) throw new HttpError(405, 'This action is not supported.')
     if (method !== 'GET') {
       const origin = req.headers.origin
