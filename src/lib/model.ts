@@ -13,7 +13,7 @@ export const letterSchema = z.object({
   closing: z.string().trim().min(1).max(1000),
   question: z.string().trim().max(250),
   memories: z.array(z.object({ url: mediaUrl, caption: z.string().max(120), assetRef: z.string().optional() })).max(10),
-  musicUrl: mediaUrl,
+  musicUrl: mediaUrl.default(''),
   musicAssetRef: z.string().optional(),
   status: z.enum(['draft', 'published']),
 })

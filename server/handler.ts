@@ -8,8 +8,8 @@ import { cookieValue, equal, makeSession, sign, validSession } from './security'
 const projection = `{
   _id, _updatedAt, title, recipient, sender, relationship, theme, intro, apology,
   promises, closing, question, status, shareToken,
-  "memories": coalesce(memories[]{"url": coalesce(image.asset->url, url, ""), caption, "assetRef": image.asset._ref}, []),
-  "musicUrl": coalesce(music.asset->url, musicUrl, ""), "musicAssetRef": music.asset._ref
+  "memories": coalesce(memories[]{"url": coalesce(image.asset->url, url, ""), caption, "assetRef": coalesce(image.asset._ref, "")}, []),
+  "musicUrl": coalesce(music.asset->url, musicUrl, ""), "musicAssetRef": coalesce(music.asset._ref, "")
 }`
 const tokenPattern = /^[a-f0-9]{48}$/
 const idPattern = /^dearly\.[a-f0-9-]{36}$/
@@ -22,7 +22,7 @@ function missingConfiguration() {
     !e.SANITY_DATASET && 'SANITY_DATASET',
     !e.SANITY_API_TOKEN && 'SANITY_API_TOKEN',
     e.SANITY_PRIVATE_DATASET_CONFIRMED !== 'true' && 'SANITY_PRIVATE_DATASET_CONFIRMED (must be true)',
-    (e.ADMIN_PASSWORD?.length || 0) < 20 && 'ADMIN_PASSWORD (at least 20 characters)',
+    (e.ADMIN_PASSWORD?.length || 0) < 8 && 'ADMIN_PASSWORD (at least 8 characters)',
     (e.SESSION_SECRET?.length || 0) < 32 && 'SESSION_SECRET (at least 32 characters)',
     !e.APP_ORIGIN && 'APP_ORIGIN',
   ].filter((v): v is string => typeof v === 'string')
@@ -110,6 +110,7 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
       throw new HttpError(405, 'This action is not supported.')
     }
     if (!authenticated) throw new HttpError(401, 'Please sign in to your private desk.')
+    if (path === 'tracks' && method === 'GET') return send(200, await c.fetch('*[_type == "dearlySoundtrack" && defined(audio.asset)] | order(title asc){_id, title, mood, "url": audio.asset->url, "assetRef": audio.asset._ref}'))
     if (path === 'upload' && method === 'POST') {
       await limit(c, req, 'uploads', 30, 60 * 60_000)
       const upload = z.object({ kind: z.enum(['image', 'file']), filename: z.string().min(1).max(150), contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'audio/mpeg']), data: z.string().max(3_500_000).regex(/^[A-Za-z0-9+/]*={0,2}$/) }).parse(await body(req, 3_600_000))

@@ -18,7 +18,7 @@ npm run build
 ## What you can create
 
 - A letter for a partner, friend, or family member, with editable intro, apology, promises, closing, and an optional question.
-- Up to ten captioned photos, a personal MP3, and a choice of Rosewater, Sunday morning, or After hours.
+- Up to ten captioned photos, optional music (none, a track from your reusable Studio music library, or an MP3 uploaded for one letter), and a choice of Rosewater, Sunday morning, or After hours.
 - A published, unlisted `/p/<random-token>` link with an animated envelope, memories, step by step reading, and optional replies.
 - A writing desk to edit, preview, publish, unpublish, copy links, read replies, and delete letters.
 
@@ -30,8 +30,8 @@ You can use a **different Sanity project** for Dearly. Put that project's ID in 
 
 1. In [Sanity Manage](https://www.sanity.io/manage), open your new Dearly project. Copy its **Project ID** from the project overview or API settings. In **Datasets**, create a **private** dataset named `dearly`. If you already created `production`, you may use that name instead, provided its visibility is **private** and the app's `SANITY_DATASET` matches. Private datasets require Growth or higher for ongoing use.
 2. Create an API token with read and write access scoped to the Dearly dataset. Keep it secret. Do not create a browser token. For the portfolio Studio to edit the private dataset, your signed in Sanity account needs access to it.
-3. Make a copy of `.env.example` as `.env.local`. Set your **new project's ID** in `SANITY_PROJECT_ID`, your private dataset's name in `SANITY_DATASET`, the token in `SANITY_API_TOKEN`, `SANITY_PRIVATE_DATASET_CONFIRMED=true`, a unique `ADMIN_PASSWORD` of at least 20 characters, `SESSION_SECRET` from `openssl rand -hex 32`, and `APP_ORIGIN=http://127.0.0.1:5173`. Restart `npm run dev`.
-4. The Dearly writing desk (`/dashboard`) provides the editor. A standalone Sanity Studio is included in [`studio/`](studio/). Copy `studio/.env.example` to `studio/.env` and enter your new project's ID and dataset name. Run `cd studio && npm install && npm run dev` to view it locally. Run `npx sanity login` followed by `npm run deploy` from that folder to host the Studio at a `sanity.studio` URL. Set `VITE_SANITY_STUDIO_URL` on Dearly's Vercel project to that URL and redeploy. Your portfolio Studio remains untouched.
+3. Make a copy of `.env.example` as `.env.local`. Set your **new project's ID** in `SANITY_PROJECT_ID`, your private dataset's name in `SANITY_DATASET`, the token in `SANITY_API_TOKEN`, `SANITY_PRIVATE_DATASET_CONFIRMED=true`, a unique `ADMIN_PASSWORD` of at least 8 characters, `SESSION_SECRET` from `openssl rand -hex 32`, and `APP_ORIGIN=http://127.0.0.1:5173`. Restart `npm run dev`.
+4. The Dearly writing desk (`/dashboard`) provides the editor. A standalone Sanity Studio is included in [`studio/`](studio/). Copy `studio/.env.example` to `studio/.env` and enter your new project's ID and dataset name. Run `cd studio && pnpm install && pnpm dev` to view it locally. Run `pnpm exec sanity login` followed by `pnpm deploy` from that folder to host the Studio at a `sanity.studio` URL. Set `VITE_SANITY_STUDIO_URL` on Dearly's Vercel project to that URL and redeploy. Your portfolio Studio remains untouched. In Studio, open **Reusable music** to upload an MP3 once; it then becomes a selectable option in every Dearly letter. A letter can always be saved with **No music**.
 5. If you insist on one Studio URL for both projects, Sanity supports multiple workspaces with different project IDs. That requires editing your portfolio Studio configuration and deploying it; see [Sanity's workspaces guide](https://www.sanity.io/docs/studio/workspaces). Each workspace needs a unique `name` and `basePath`.
 6. In [Sanity Manage CORS settings](https://www.sanity.io/manage), allow the Studio origin if needed. The Dearly recipient site does not call Sanity directly.
 

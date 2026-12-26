@@ -15,6 +15,7 @@ export default defineConfig({
   plugins: [structureTool({
     structure: S => S.list().title('Dearly').items([
       S.documentTypeListItem('dearlyApology').title('Letters'),
+      S.documentTypeListItem('dearlySoundtrack').title('Reusable music'),
       S.documentTypeListItem('dearlyResponse').title('Replies'),
     ]),
   })],

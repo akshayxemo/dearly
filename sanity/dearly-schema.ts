@@ -36,6 +36,16 @@ export const dearlyResponse = defineType({
   preview: { select: { title: 'choice', subtitle: 'createdAt' } },
 })
 
+export const dearlySoundtrack = defineType({
+  name: 'dearlySoundtrack', title: 'Dearly · soundtracks', type: 'document',
+  fields: [
+    defineField({ name: 'title', title: 'Track name', type: 'string', validation: r => r.required() }),
+    defineField({ name: 'mood', title: 'A few words about its mood', type: 'string' }),
+    defineField({ name: 'audio', title: 'MP3', type: 'file', options: { accept: 'audio/mpeg,.mp3' }, validation: r => r.required() }),
+  ],
+  preview: { select: { title: 'title', subtitle: 'mood' } },
+})
+
 export const dearlyRate = defineType({
   name: 'dearlyRate', title: 'Dearly · request limits', type: 'document',
   fields: [
@@ -44,4 +54,4 @@ export const dearlyRate = defineType({
   ],
 })
 
-export const dearlySchemaTypes = [dearlyApology, dearlyResponse, dearlyRate]
+export const dearlySchemaTypes = [dearlyApology, dearlyResponse, dearlySoundtrack, dearlyRate]

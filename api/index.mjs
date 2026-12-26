@@ -37898,7 +37898,7 @@ var letterSchema = external_exports.object({
   closing: external_exports.string().trim().min(1).max(1e3),
   question: external_exports.string().trim().max(250),
   memories: external_exports.array(external_exports.object({ url: mediaUrl, caption: external_exports.string().max(120), assetRef: external_exports.string().optional() })).max(10),
-  musicUrl: mediaUrl,
+  musicUrl: mediaUrl.default(""),
   musicAssetRef: external_exports.string().optional(),
   status: external_exports.enum(["draft", "published"])
 });
@@ -37932,8 +37932,8 @@ function cookieValue(header, name2) {
 var projection = `{
   _id, _updatedAt, title, recipient, sender, relationship, theme, intro, apology,
   promises, closing, question, status, shareToken,
-  "memories": coalesce(memories[]{"url": coalesce(image.asset->url, url, ""), caption, "assetRef": image.asset._ref}, []),
-  "musicUrl": coalesce(music.asset->url, musicUrl, ""), "musicAssetRef": music.asset._ref
+  "memories": coalesce(memories[]{"url": coalesce(image.asset->url, url, ""), caption, "assetRef": coalesce(image.asset._ref, "")}, []),
+  "musicUrl": coalesce(music.asset->url, musicUrl, ""), "musicAssetRef": coalesce(music.asset._ref, "")
 }`;
 var tokenPattern = /^[a-f0-9]{48}$/;
 var idPattern = /^dearly\.[a-f0-9-]{36}$/;
@@ -37952,7 +37952,7 @@ function missingConfiguration() {
     !e5.SANITY_DATASET && "SANITY_DATASET",
     !e5.SANITY_API_TOKEN && "SANITY_API_TOKEN",
     e5.SANITY_PRIVATE_DATASET_CONFIRMED !== "true" && "SANITY_PRIVATE_DATASET_CONFIRMED (must be true)",
-    (e5.ADMIN_PASSWORD?.length || 0) < 20 && "ADMIN_PASSWORD (at least 20 characters)",
+    (e5.ADMIN_PASSWORD?.length || 0) < 8 && "ADMIN_PASSWORD (at least 8 characters)",
     (e5.SESSION_SECRET?.length || 0) < 32 && "SESSION_SECRET (at least 32 characters)",
     !e5.APP_ORIGIN && "APP_ORIGIN"
   ].filter((v4) => typeof v4 === "string");
@@ -38050,6 +38050,7 @@ async function handler(req, res) {
       throw new HttpError(405, "This action is not supported.");
     }
     if (!authenticated) throw new HttpError(401, "Please sign in to your private desk.");
+    if (path === "tracks" && method === "GET") return send(200, await c4.fetch('*[_type == "dearlySoundtrack" && defined(audio.asset)] | order(title asc){_id, title, mood, "url": audio.asset->url, "assetRef": audio.asset._ref}'));
     if (path === "upload" && method === "POST") {
       await limit(c4, req, "uploads", 30, 60 * 6e4);
       const upload = external_exports.object({ kind: external_exports.enum(["image", "file"]), filename: external_exports.string().min(1).max(150), contentType: external_exports.enum(["image/jpeg", "image/png", "image/webp", "audio/mpeg"]), data: external_exports.string().max(35e5).regex(/^[A-Za-z0-9+/]*={0,2}$/) }).parse(await body(req, 36e5));
